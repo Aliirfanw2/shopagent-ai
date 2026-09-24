@@ -1,0 +1,40 @@
+ShopAgent Shipping Policy
+
+Policy ID: SHP-001
+Effective Date: January 1, 2026
+
+1. Order Processing
+
+Orders are normally processed after the order has been successfully placed.
+
+Processing time may vary depending on product availability and order volume.
+
+2. Shipping
+
+After an order has been processed, it is prepared for shipment.
+
+Customers can contact support to ask about the current status of their order.
+
+3. Delivery
+
+Delivery time may vary depending on:
+- Customer location.
+- Shipping method.
+- Product availability.
+- Carrier conditions.
+
+4. Delayed Orders
+
+If an order is delayed, customers should contact ShopAgent customer support.
+
+Support can review the order status and provide the latest available information.
+
+5. Order Cancellation
+
+Orders that have already been shipped cannot be cancelled through the standard cancellation process.
+
+Customers may contact support for information about available return options after delivery.
+
+6. Important Note
+
+Shipping and delivery times may vary, and estimated delivery times are not guaranteed unless explicitly stated for a particular order.
