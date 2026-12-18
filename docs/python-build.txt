@@ -1,0 +1,230 @@
+running egg_info
+writing shopagent_ai.egg-info\PKG-INFO
+writing dependency_links to shopagent_ai.egg-info\dependency_links.txt
+writing entry points to shopagent_ai.egg-info\entry_points.txt
+writing requirements to shopagent_ai.egg-info\requires.txt
+writing top-level names to shopagent_ai.egg-info\top_level.txt
+reading manifest file 'shopagent_ai.egg-info\SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+writing manifest file 'shopagent_ai.egg-info\SOURCES.txt'
+running sdist
+running egg_info
+writing shopagent_ai.egg-info\PKG-INFO
+writing dependency_links to shopagent_ai.egg-info\dependency_links.txt
+writing entry points to shopagent_ai.egg-info\entry_points.txt
+writing requirements to shopagent_ai.egg-info\requires.txt
+writing top-level names to shopagent_ai.egg-info\top_level.txt
+reading manifest file 'shopagent_ai.egg-info\SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+writing manifest file 'shopagent_ai.egg-info\SOURCES.txt'
+running check
+creating shopagent_ai-0.2.0
+creating shopagent_ai-0.2.0\app
+creating shopagent_ai-0.2.0\app\agent
+creating shopagent_ai-0.2.0\app\database
+creating shopagent_ai-0.2.0\app\models
+creating shopagent_ai-0.2.0\app\rag
+creating shopagent_ai-0.2.0\app\rag\documents
+creating shopagent_ai-0.2.0\app\services
+creating shopagent_ai-0.2.0\app\tool
+creating shopagent_ai-0.2.0\docs
+creating shopagent_ai-0.2.0\scripts
+creating shopagent_ai-0.2.0\shopagent_ai.egg-info
+creating shopagent_ai-0.2.0\src\sagent
+creating shopagent_ai-0.2.0\tests
+copying files to shopagent_ai-0.2.0...
+copying .env.example -> shopagent_ai-0.2.0
+copying MANIFEST.in -> shopagent_ai-0.2.0
+copying README.md -> shopagent_ai-0.2.0
+copying SKILL.md -> shopagent_ai-0.2.0
+copying pyproject.toml -> shopagent_ai-0.2.0
+copying requirements.lock -> shopagent_ai-0.2.0
+copying requirements.txt -> shopagent_ai-0.2.0
+copying app\auth.py -> shopagent_ai-0.2.0\app
+copying app\config.py -> shopagent_ai-0.2.0\app
+copying app\llm.py -> shopagent_ai-0.2.0\app
+copying app\main.py -> shopagent_ai-0.2.0\app
+copying app\schemas.py -> shopagent_ai-0.2.0\app
+copying app\agent\graph.py -> shopagent_ai-0.2.0\app\agent
+copying app\database\connection.py -> shopagent_ai-0.2.0\app\database
+copying app\database\crud.py -> shopagent_ai-0.2.0\app\database
+copying app\models\order.py -> shopagent_ai-0.2.0\app\models
+copying app\models\schemas.py -> shopagent_ai-0.2.0\app\models
+copying app\models\workflow.py -> shopagent_ai-0.2.0\app\models
+copying app\rag\embeddings.py -> shopagent_ai-0.2.0\app\rag
+copying app\rag\loader.py -> shopagent_ai-0.2.0\app\rag
+copying app\rag\policy_tool.py -> shopagent_ai-0.2.0\app\rag
+copying app\rag\qa.py -> shopagent_ai-0.2.0\app\rag
+copying app\rag\retriever.py -> shopagent_ai-0.2.0\app\rag
+copying app\rag\splitter.py -> shopagent_ai-0.2.0\app\rag
+copying app\rag\vectorstore.py -> shopagent_ai-0.2.0\app\rag
+copying app\rag\documents\faq.txt -> shopagent_ai-0.2.0\app\rag\documents
+copying app\rag\documents\refund_policy.txt -> shopagent_ai-0.2.0\app\rag\documents
+copying app\rag\documents\return_policy.txt -> shopagent_ai-0.2.0\app\rag\documents
+copying app\rag\documents\shipping_policy.txt -> shopagent_ai-0.2.0\app\rag\documents
+copying app\services\order_service.py -> shopagent_ai-0.2.0\app\services
+copying app\services\workflows.py -> shopagent_ai-0.2.0\app\services
+copying app\tool\order_tools.py -> shopagent_ai-0.2.0\app\tool
+copying docs\AGENSI.md -> shopagent_ai-0.2.0\docs
+copying docs\DEPLOYMENT.md -> shopagent_ai-0.2.0\docs
+copying docs\SECURITY.md -> shopagent_ai-0.2.0\docs
+copying docs\VERIFICATION.md -> shopagent_ai-0.2.0\docs
+copying scripts\init_db.py -> shopagent_ai-0.2.0\scripts
+copying scripts\package_skill.py -> shopagent_ai-0.2.0\scripts
+copying shopagent_ai.egg-info\PKG-INFO -> shopagent_ai-0.2.0\shopagent_ai.egg-info
+copying shopagent_ai.egg-info\SOURCES.txt -> shopagent_ai-0.2.0\shopagent_ai.egg-info
+copying shopagent_ai.egg-info\dependency_links.txt -> shopagent_ai-0.2.0\shopagent_ai.egg-info
+copying shopagent_ai.egg-info\entry_points.txt -> shopagent_ai-0.2.0\shopagent_ai.egg-info
+copying shopagent_ai.egg-info\requires.txt -> shopagent_ai-0.2.0\shopagent_ai.egg-info
+copying shopagent_ai.egg-info\top_level.txt -> shopagent_ai-0.2.0\shopagent_ai.egg-info
+copying src\sagent\__init__.py -> shopagent_ai-0.2.0\src\sagent
+copying tests\conftest.py -> shopagent_ai-0.2.0\tests
+copying tests\test_ai.py -> shopagent_ai-0.2.0\tests
+copying tests\test_api.py -> shopagent_ai-0.2.0\tests
+copying tests\test_packaging.py -> shopagent_ai-0.2.0\tests
+copying tests\test_postgres.py -> shopagent_ai-0.2.0\tests
+copying tests\test_real_rag.py -> shopagent_ai-0.2.0\tests
+Writing shopagent_ai-0.2.0\setup.cfg
+Creating tar archive
+removing 'shopagent_ai-0.2.0' (and everything under it)
+running egg_info
+writing shopagent_ai.egg-info\PKG-INFO
+writing dependency_links to shopagent_ai.egg-info\dependency_links.txt
+writing entry points to shopagent_ai.egg-info\entry_points.txt
+writing requirements to shopagent_ai.egg-info\requires.txt
+writing top-level names to shopagent_ai.egg-info\top_level.txt
+reading manifest file 'shopagent_ai.egg-info\SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+writing manifest file 'shopagent_ai.egg-info\SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build\lib\app
+copying app\auth.py -> build\lib\app
+copying app\config.py -> build\lib\app
+copying app\llm.py -> build\lib\app
+copying app\main.py -> build\lib\app
+copying app\schemas.py -> build\lib\app
+creating build\lib\scripts
+copying scripts\init_db.py -> build\lib\scripts
+copying scripts\package_skill.py -> build\lib\scripts
+creating build\lib\app\agent
+copying app\agent\graph.py -> build\lib\app\agent
+creating build\lib\app\database
+copying app\database\connection.py -> build\lib\app\database
+copying app\database\crud.py -> build\lib\app\database
+creating build\lib\app\models
+copying app\models\order.py -> build\lib\app\models
+copying app\models\schemas.py -> build\lib\app\models
+copying app\models\workflow.py -> build\lib\app\models
+creating build\lib\app\rag
+copying app\rag\embeddings.py -> build\lib\app\rag
+copying app\rag\loader.py -> build\lib\app\rag
+copying app\rag\policy_tool.py -> build\lib\app\rag
+copying app\rag\qa.py -> build\lib\app\rag
+copying app\rag\retriever.py -> build\lib\app\rag
+copying app\rag\splitter.py -> build\lib\app\rag
+copying app\rag\vectorstore.py -> build\lib\app\rag
+creating build\lib\app\services
+copying app\services\order_service.py -> build\lib\app\services
+copying app\services\workflows.py -> build\lib\app\services
+creating build\lib\app\tool
+copying app\tool\order_tools.py -> build\lib\app\tool
+creating build\lib\sagent
+copying src\sagent\__init__.py -> build\lib\sagent
+running egg_info
+writing shopagent_ai.egg-info\PKG-INFO
+writing dependency_links to shopagent_ai.egg-info\dependency_links.txt
+writing entry points to shopagent_ai.egg-info\entry_points.txt
+writing requirements to shopagent_ai.egg-info\requires.txt
+writing top-level names to shopagent_ai.egg-info\top_level.txt
+reading manifest file 'shopagent_ai.egg-info\SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+writing manifest file 'shopagent_ai.egg-info\SOURCES.txt'
+creating build\lib\app\rag\documents
+copying app\rag\documents\faq.txt -> build\lib\app\rag\documents
+copying app\rag\documents\refund_policy.txt -> build\lib\app\rag\documents
+copying app\rag\documents\return_policy.txt -> build\lib\app\rag\documents
+copying app\rag\documents\shipping_policy.txt -> build\lib\app\rag\documents
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\app
+creating build\bdist.win-amd64\wheel\app\agent
+copying build\lib\app\agent\graph.py -> build\bdist.win-amd64\wheel\.\app\agent
+copying build\lib\app\auth.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\config.py -> build\bdist.win-amd64\wheel\.\app
+creating build\bdist.win-amd64\wheel\app\database
+copying build\lib\app\database\connection.py -> build\bdist.win-amd64\wheel\.\app\database
+copying build\lib\app\database\crud.py -> build\bdist.win-amd64\wheel\.\app\database
+copying build\lib\app\llm.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\main.py -> build\bdist.win-amd64\wheel\.\app
+creating build\bdist.win-amd64\wheel\app\models
+copying build\lib\app\models\order.py -> build\bdist.win-amd64\wheel\.\app\models
+copying build\lib\app\models\schemas.py -> build\bdist.win-amd64\wheel\.\app\models
+copying build\lib\app\models\workflow.py -> build\bdist.win-amd64\wheel\.\app\models
+creating build\bdist.win-amd64\wheel\app\rag
+creating build\bdist.win-amd64\wheel\app\rag\documents
+copying build\lib\app\rag\documents\faq.txt -> build\bdist.win-amd64\wheel\.\app\rag\documents
+copying build\lib\app\rag\documents\refund_policy.txt -> build\bdist.win-amd64\wheel\.\app\rag\documents
+copying build\lib\app\rag\documents\return_policy.txt -> build\bdist.win-amd64\wheel\.\app\rag\documents
+copying build\lib\app\rag\documents\shipping_policy.txt -> build\bdist.win-amd64\wheel\.\app\rag\documents
+copying build\lib\app\rag\embeddings.py -> build\bdist.win-amd64\wheel\.\app\rag
+copying build\lib\app\rag\loader.py -> build\bdist.win-amd64\wheel\.\app\rag
+copying build\lib\app\rag\policy_tool.py -> build\bdist.win-amd64\wheel\.\app\rag
+copying build\lib\app\rag\qa.py -> build\bdist.win-amd64\wheel\.\app\rag
+copying build\lib\app\rag\retriever.py -> build\bdist.win-amd64\wheel\.\app\rag
+copying build\lib\app\rag\splitter.py -> build\bdist.win-amd64\wheel\.\app\rag
+copying build\lib\app\rag\vectorstore.py -> build\bdist.win-amd64\wheel\.\app\rag
+copying build\lib\app\schemas.py -> build\bdist.win-amd64\wheel\.\app
+creating build\bdist.win-amd64\wheel\app\services
+copying build\lib\app\services\order_service.py -> build\bdist.win-amd64\wheel\.\app\services
+copying build\lib\app\services\workflows.py -> build\bdist.win-amd64\wheel\.\app\services
+creating build\bdist.win-amd64\wheel\app\tool
+copying build\lib\app\tool\order_tools.py -> build\bdist.win-amd64\wheel\.\app\tool
+creating build\bdist.win-amd64\wheel\sagent
+copying build\lib\sagent\__init__.py -> build\bdist.win-amd64\wheel\.\sagent
+creating build\bdist.win-amd64\wheel\scripts
+copying build\lib\scripts\init_db.py -> build\bdist.win-amd64\wheel\.\scripts
+copying build\lib\scripts\package_skill.py -> build\bdist.win-amd64\wheel\.\scripts
+running install_egg_info
+Copying shopagent_ai.egg-info to build\bdist.win-amd64\wheel\.\shopagent_ai-0.2.0-py3.13.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\shopagent_ai-0.2.0.dist-info\WHEEL
+creating 'C:\\Users\\THINK PAD\\Desktop\\shopagent-ai-main\\dist\\.tmp-__o56kov\\shopagent_ai-0.2.0-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'app/auth.py'
+adding 'app/config.py'
+adding 'app/llm.py'
+adding 'app/main.py'
+adding 'app/schemas.py'
+adding 'app/agent/graph.py'
+adding 'app/database/connection.py'
+adding 'app/database/crud.py'
+adding 'app/models/order.py'
+adding 'app/models/schemas.py'
+adding 'app/models/workflow.py'
+adding 'app/rag/embeddings.py'
+adding 'app/rag/loader.py'
+adding 'app/rag/policy_tool.py'
+adding 'app/rag/qa.py'
+adding 'app/rag/retriever.py'
+adding 'app/rag/splitter.py'
+adding 'app/rag/vectorstore.py'
+adding 'app/rag/documents/faq.txt'
+adding 'app/rag/documents/refund_policy.txt'
+adding 'app/rag/documents/return_policy.txt'
+adding 'app/rag/documents/shipping_policy.txt'
+adding 'app/services/order_service.py'
+adding 'app/services/workflows.py'
+adding 'app/tool/order_tools.py'
+adding 'sagent/__init__.py'
+adding 'scripts/init_db.py'
+adding 'scripts/package_skill.py'
+adding 'shopagent_ai-0.2.0.dist-info/METADATA'
+adding 'shopagent_ai-0.2.0.dist-info/WHEEL'
+adding 'shopagent_ai-0.2.0.dist-info/entry_points.txt'
+adding 'shopagent_ai-0.2.0.dist-info/top_level.txt'
+adding 'shopagent_ai-0.2.0.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+Successfully built shopagent_ai-0.2.0.tar.gz and shopagent_ai-0.2.0-py3-none-any.whl

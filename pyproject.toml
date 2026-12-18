@@ -1,30 +1,48 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "sagent"
-version = "0.1.0"
-description = "Add your description here"
+name = "shopagent-ai"
+version = "0.2.0"
+description = "Authenticated customer support with durable cancellation approvals"
 readme = "README.md"
-authors = [
-    { name = "Ali Irfan", email = "IRFANLIAQAT2004@GMAIL.COM" }
-]
-requires-python = ">=3.13"
+requires-python = ">=3.11,<3.15"
 dependencies = [
-    "langchain>=1.3.18",
-    "langchain-community>=0.4.2",
-    "langchain-core>=1.6.1",
-    "langchain-google-genai>=4.4.0",
-    "langchain-groq>=1.1.3",
-    "langchain-text-splitters>=1.1.2",
-    "fastapi>=0.115.0",
-    "psycopg[binary]>=3.3.6",
-    "python-dotenv>=1.2.3",
-    "sentence-transformers>=6.1.0",
-    "sqlalchemy>=2.0.54",
-    "uvicorn[standard]>=0.34.0",
+  "fastapi>=0.115,<1", "uvicorn[standard]>=0.34,<1",
+  "sqlalchemy>=2.0.42,<2.1", "psycopg[binary]>=3.2,<4",
+  "python-dotenv>=1.1,<2", "PyJWT[crypto]>=2.10.1,<3",
+  "langchain-core>=1,<2", "langchain-groq>=1,<2",
+  "langchain-text-splitters>=1,<2",
+  "sentence-transformers>=5,<7"
 ]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "httpx>=0.28,<1", "ruff>=0.12", "mypy>=1.15", "pip-audit>=2.9", "build>=1.2", "PyYAML>=6"]
 
 [project.scripts]
 sagent = "sagent:main"
 
-[build-system]
-requires = ["uv_build>=0.12.7,<0.13.0"]
-build-backend = "uv_build"
+[tool.setuptools.packages.find]
+where = [".", "src"]
+include = ["app*", "sagent*", "scripts*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"app.rag" = ["documents/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+
+[tool.mypy]
+ignore_missing_imports = true
+follow_imports = "skip"
+check_untyped_defs = true
+
+[tool.ruff.lint]
+select = ['E4', 'E7', 'E9', 'F', 'I', 'B']
+ignore = ['B008']

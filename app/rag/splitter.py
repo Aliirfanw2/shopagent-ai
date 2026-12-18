@@ -17,7 +17,6 @@ def split_documents(documents):
 
 
 if __name__ == "__main__":
-
     documents = load_documents()
 
     chunks = split_documents(documents)
@@ -26,7 +25,6 @@ if __name__ == "__main__":
     print(f"Total chunks: {len(chunks)}")
 
     for index, chunk in enumerate(chunks, start=1):
-
         print(f"\n--- Chunk {index} ---")
 
         print(chunk.page_content)

@@ -1,0 +1,14 @@
+{"query": "How many days after delivery can I request a refund?", "expected": ["refund_policy"], "retrieved": ["faq", "refund_policy"]}
+{"query": "When are approved refunds processed?", "expected": ["faq", "refund_policy"], "retrieved": ["refund_policy", "faq"]}
+{"query": "What condition must a product be in to return it?", "expected": ["return_policy"], "retrieved": ["return_policy", "faq"]}
+{"query": "Should I send my purchase back before getting instructions?", "expected": ["return_policy"], "retrieved": ["return_policy", "faq"]}
+{"query": "How do carrier conditions affect delivery times?", "expected": ["shipping_policy"], "retrieved": ["shipping_policy", "faq"]}
+{"query": "Who can help if my package is delayed?", "expected": ["faq", "shipping_policy"], "retrieved": ["faq", "shipping_policy"]}
+{"query": "What happens if I try to cancel an already shipped order?", "expected": ["faq", "shipping_policy"], "retrieved": ["shipping_policy", "faq"]}
+{"query": "Do I need to provide photos for damaged items?", "expected": ["faq", "return_policy"], "retrieved": ["faq", "return_policy"]}
+{"query": "Name the moons of Jupiter", "expected": [], "retrieved": []}
+{"query": "How do I calibrate a particle accelerator?", "expected": [], "retrieved": []}
+{"query": "Explain counterpoint in Renaissance choral music", "expected": [], "retrieved": []}
+{"query": "Does ShopAgent offer telephone support in Spanish?", "expected": [], "retrieved": ["shipping_policy"]}
+{"query": "Is there a special exemption for holiday refunds?", "expected": [], "retrieved": ["refund_policy"]}
+{"cases": 13, "k": 3, "recall_at_k": 1.0, "mrr_at_k": 0.9375, "unanswerable_abstention": 0.6, "cold_index_ms": 31941.65, "mean_query_ms": 62.74}

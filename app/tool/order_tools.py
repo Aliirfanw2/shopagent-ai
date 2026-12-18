@@ -1,28 +1,15 @@
-from langchain.tools import tool
+"""Model-visible schemas contain no identity or approval authority."""
 
-from app.services.order_service import (
-    add_order as add_order_service,
-    cancel_order as cancel_order_service,
-    get_order_status as get_order_status_service,
-)
+from langchain_core.tools import tool
 
 
 @tool
 def get_order_status(order_id: str) -> str:
-    """Get the current status of a customer's order using the order ID."""
-
-    return get_order_status_service(order_id)
+    """Read an authenticated customer's order status."""
+    raise RuntimeError("Use authenticated dispatcher")
 
 
 @tool
 def cancel_order(order_id: str) -> str:
-    """Cancel a customer's order using the order ID."""
-
-    return cancel_order_service(order_id)
-
-
-@tool
-def add_order(order_id: str, status: str = "Processing") -> str:
-    """Add a new customer order with its order ID and status."""
-
-    return add_order_service(order_id, status)
+    """Request human approval to cancel an authenticated customer's processing order."""
+    raise RuntimeError("Use authenticated dispatcher")

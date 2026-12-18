@@ -1,0 +1,1 @@
+{"requests": 120, "concurrency": 8, "successful": 120, "status_counts": {"200": 120}, "requests_per_second": 30.82, "p50_ms": 56.94, "p95_ms": 1596.02}

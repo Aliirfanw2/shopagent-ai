@@ -1,39 +1,23 @@
-"""Business rules for customer order operations."""
+"""All order reads require a trusted customer; mutation requires a claimed checkpoint."""
 
-from app.database.connection import SessionLocal
-from app.database.crud import create_order, delete_order, get_order
+import re
 
+from fastapi import HTTPException
+from sqlalchemy import select
 
-def get_order_status(order_id: str) -> str:
-	"""Look up an order status, returning the user-facing result."""
+from app.models.order import Order
 
-	with SessionLocal() as db:
-		order = get_order(db, order_id)
-		return order.status if order else "Order not found"
+ORDER_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,49}$")
 
 
-def cancel_order(order_id: str) -> str:
-	"""Cancel an order only while it is still processing."""
-
-	with SessionLocal() as db:
-		order = get_order(db, order_id)
-		if order is None:
-			return "Order not found"
-		if order.status == "Shipped":
-			return "Order cannot be cancelled because it has already been shipped."
-		if order.status == "Delivered":
-			return "Order cannot be cancelled because it has already been delivered."
-		if order.status == "Processing":
-			delete_order(db, order)
-			return f"Order {order_id} has been cancelled successfully."
-		return "Order cannot be cancelled."
+def owned_order(db, order_id: str, customer_id: str):
+    if not isinstance(order_id, str) or not ORDER_ID_PATTERN.fullmatch(order_id):
+        raise HTTPException(422, "Invalid order ID")
+    order = db.scalar(select(Order).where(Order.order_id == order_id, Order.customer_id == customer_id))
+    if order is None:
+        raise HTTPException(404, "Order not found")
+    return order
 
 
-def add_order(order_id: str, status: str = "Processing") -> str:
-	"""Create an order unless the public ID is already in use."""
-
-	with SessionLocal() as db:
-		if get_order(db, order_id) is not None:
-			return "Order already exists."
-		create_order(db, order_id, status)
-		return f"Order {order_id} has been added successfully."
+def get_order_status(db, order_id: str, customer_id: str) -> str:
+    return owned_order(db, order_id, customer_id).status

@@ -1,0 +1,52 @@
+# Phase 3 architecture, security and release review
+
+## Priorities and decisions
+
+1. Keep SQL as the authority for ownership, idempotency and approvals. The original chat reservation performed a read before a write, which contended on SQLite. Use atomic conflict handling, a write-first completion transaction, an atomic rate counter and WAL during explicit SQLite setup. Maintain the existing PostgreSQL path and schema.
+2. Isolate slow dependencies from request workers. Add a four-call model bulkhead and a per-worker circuit with three failures, a 30-second cooldown and one recovery probe. Use a single retrieval slot to bound CPU work and concurrent cold initialization. Dispose the connection pool on shutdown. Readiness probes the three relevant SQL tables. Liveness remains independent. The configured database connection, lock, SQL, JWKS and model deadlines remain in place. The pool checkout timeout for file-backed databases is five seconds.
+3. Make failures and cost visible without exposing private data. Collect fixed-cardinality counters and cumulative latency buckets for HTTP routes, SQL statements, Groq, retrieval and approvals. Correlate structured workflow events with request and opaque workflow UUIDs. Monitor errors using status families and dependency/outcome counters. Collect provider-reported input/output token totals. Calculate estimated USD only when both operator-provided rates are valid.
+4. Improve support and measure retrieval before adding new capabilities. Minimal memory reuses verified order references already persisted by SQL. Stable source names and content revisions identify excerpts. Retain the evaluation corpus, including nearby but unsupported questions, for future tuning.
+5. Validate the first live deployment with its IdP, PostgreSQL, Groq and store sandbox. Let production traffic and support evaluation determine whether to add worker infrastructure, full conversation summaries or additional commerce integrations.
+
+FastAPI owns request validation, auth and overload protection. The existing model planner remains a narrow intent classifier with exact argument validation, a one-call limit and server-side dispatch. A repeated request can replay its saved result. A caught planner failure releases its own reservation because planning has no order side effects. A process crash or an ambiguous commit may still leave a reservation or a completed result. Reuse the original request ID and recover pending/status before making a fresh request. Cancellation remains a separate scoped, transactional decision. There are no durable background jobs introduced in this release. Uvicorn's graceful shutdown and proxy deadlines remain deployment concerns. HTTP timeouts cannot undo a running SQL transaction.
+
+Conversation context is a structured summary of up to three recent successful status reads, limited to an hour and isolated by verified subject and thread. The server rechecks ownership and rereads the order when answering a supported follow-up. If multiple recent order IDs appear, it asks for clarification. It does not persist raw conversation turns or send order memory to the model. The scope covers status follow-ups such as "Any update?" and leaves open-ended multi-turn summarization planned. Cancellation never uses this shortcut.
+
+## Operational use
+
+- Grant the separate IdP scope `ops:metrics` to scrapers. Poll `GET /metrics` on each worker or run a one-worker instance for a single snapshot. Counters and cumulative latency buckets are worker-local, reset on restart, and must be aggregated as per-worker deltas. Route names and static outcomes are used as metric keys. Suggested monitoring uses API 5xx/429, SQL errors, readiness failures, circuit open/busy events, RAG no-evidence rates, approvals and latency bucket changes. Application logs also report exception class without exception text.
+- Set both `MODEL_INPUT_USD_PER_MILLION` and `MODEL_OUTPUT_USD_PER_MILLION` to pricing for the deployed model to enable estimates. Estimates cover provider-reported tokens in the current worker and omit charges for failed or unreported requests. They are not billing totals.
+- Run `python -m scripts.init_db` for existing local SQLite installations to enable WAL explicitly. Back up SQLite with a consistent backup tool rather than copying a live main file without its WAL. Use a tested PostgreSQL deployment for shared production workers.
+- Deploy reviewed policy text as a release and restart all workers together to rebuild their indexes. Content hashes identify revisions. Duplicate normalized text is skipped. Chunking remains 500 characters with 100 overlap, all-MiniLM-L6-v2 and cosine threshold 0.35, returning up to three excerpts. Pin and preload the approved model artifact on deployment. Excerpts are data and never re-enter action planning.
+- The browser keeps the access token in memory, verifies the session on connect, persists only the thread ID, offers explicit pending refresh, and preserves request IDs for retry. Reconnect with a token that grants both customer and approval access when stepping up. The IdP login and step-up experience remains a deployment integration.
+
+## Feature classification
+
+- **PASS** SQL ownership, approval/state replay, local restart behavior, duplicate handling and concurrent rate limits.
+- **PASS** Provider saturation protection, circuit recovery, guarded retry after a known planning failure, readiness/liveness, local pool lifecycle and restricted operational metrics.
+- **PASS** Bounded status memory, direct order status and shipping status where present in SQL, policy evidence for returns/refund/delivery questions, and human contact guidance. The handoff does not open a ticket or transmit customer data.
+- **PASS** Frontend request contract, connection and recovery UI, visible error/loading states, stable retries and confirmation based on server responses. Build and client tests cover the API contract. Full browser accessibility and deployed authentication acceptance remain external.
+- **PASS** RAG benchmark, source revisions and deduplication. Known limitation is partial abstention on related but unsupported questions.
+- **NEEDS CONFIGURATION** Cost pricing, production IdP and step-up, PostgreSQL acceptance, live Groq, per-worker scraping, backup exercises and deployment thresholds.
+- **PLANNED** Operator setup UI, tenant administration, knowledge uploads, catalog search, general conversation summaries, persistent support-ticket integration, analytics storage and automated alerts. Start with documented setup and operations endpoints. Deploy a separate issuer/database/corpus per store today.
+- **BLOCKED** Live Shopify/WooCommerce/other provider adapters require test stores, verified ownership mapping and provider credentials. Refund/payment mutations require stakeholder authorization, reconciliation rules and an approved provider-specific workflow. See [Integrations](INTEGRATIONS.md).
+- **NEEDS CONFIGURATION** Marketplace upload and installation acceptance require an Agensi account and submission. The source ZIP is validated locally.
+
+## Security and compatibility
+
+The existing request and response shapes, JWT permissions and approval endpoints are preserved. The metrics endpoint uses its own scope and excludes subjects, order IDs, tokens, user messages and SQL text. New local commands cannot choose a customer or perform a protected mutation. Raw text is not used as an authorization source. Workflow correlation IDs appear only in operations logs. External URLs and credentials are deployment-owned, and the browser refuses to send tokens over cleartext except to loopback. Store separation is a deployment boundary. Shared-process multi-tenancy needs tenant-qualified identities, credentials, routing, storage and policy indexes before onboarding unrelated merchants.
+
+Policy questions return evidence excerpts with an explicit fallback when the excerpts do not answer the question. Similarity is a retrieval signal. Neither it nor a model-produced score proves that a policy applies to a particular customer, order, or transaction.
+
+## Verification and performance
+
+Run `python -m pytest`, `python -m scripts.baseline`, `python -m scripts.evaluate_rag`, and `node --test api.test.js` in frontend. For the real embedding test set `SHOPAGENT_REAL_RAG_TEST=1` with a preloaded model cache. Set `SHOPAGENT_TEST_POSTGRES_URL` for the real PostgreSQL test.
+
+- Load run on Windows, Python 3.13 and file-backed SQLite, 120 in-process requests at concurrency eight. Initial run returned 118 HTTP 200 and two 503s, with 11.12 requests/s and p95 4,233 ms. Final run returned 120 HTTP 200, 30.82 requests/s, p50 57 ms and p95 1,596 ms. The benchmark bypasses JWT verification with a test-only dependency override and uses deterministic local status. It excludes network, Groq, RAG from the request path, and PostgreSQL. Runs overlapped with other local checks, so the numbers are diagnostic and do not establish production capacity. [Load results](phase3-load.json)
+- Real embedding benchmark on 13 labeled cases, eight answerable and five unanswerable. Source Recall@3 was 1.00 and MRR@3 was 0.9375. Abstention was 0.60. Unsupported holiday-refund and Spanish telephone-support questions received related text. Investigate topical near-misses before relaxing or tightening the threshold. Corpus initialization was about 31.9 s and mean warm query latency 62.7 ms in this run. Use an independent merchant dataset before claiming support coverage. [Dataset](rag-evaluation.json) · [Rankings and metrics](phase3-rag-results.jsonl)
+
+- Final Python suite on 3.13.5: 72 passed, one skipped (live PostgreSQL), with the real embedding test enabled. Ruff, mypy, compileall and pip check passed. Frontend: two Node client tests, lint and build passed on Node 22.22.2. npm audit reported zero known vulnerabilities. [Pytest evidence](phase3-pytest.xml) · [npm audit](phase3-npm-audit.json)
+
+Python and npm dependency audits returned zero known vulnerabilities on 2026-12-18. The Python wheel and source distribution built successfully. The root skill passed the local skill validator. The release ZIP passed the package integrity, frontmatter and exclusion test. [Python audit](phase3-python-audit.json) · [Build log](phase3-python-build.txt)
+
+Subsequent verification updated the retrieval threshold to 0.44. See the [current release verification](CLEAN_INSTALL_REPORT.md) for the new benchmark and PostgreSQL integration results.

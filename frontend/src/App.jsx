@@ -1,540 +1,155 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./App.css";
 
-const API_URL = "http://127.0.0.1:8000";
+import { request } from "./api.js";
 
 function App() {
+  const [thread] = useState(() => {
+    const id = sessionStorage.getItem("shopagent-thread") || crypto.randomUUID();
+    sessionStorage.setItem("shopagent-thread", id);
+    return id;
+  });
+  const [tokenInput, setTokenInput] = useState("");
+  const [token, setToken] = useState("");
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
-  const [threadId] = useState("customer_001");
-  const [loading, setLoading] = useState(false);
-  const [approval, setApproval] = useState(null);
+  const [retry, setRetry] = useState(null);
+  const [approvals, setApprovals] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const end = useRef(null);
+  const lock = useRef(false);
+  const approval = approvals[0];
 
-  const messagesEndRef = useRef(null);
-
-  // --------------------------------------------------
-  // Auto scroll
-  // --------------------------------------------------
+  const recover = useCallback(async (accessToken, signal) => {
+    const data = await request(`/api/chat/${thread}/pending`, accessToken, undefined, signal);
+    setApprovals(data.flatMap((entry) => entry.approval ? [entry.approval] : []));
+  }, [thread]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: "smooth",
+    end.current?.scrollIntoView({ block: "nearest" });
+  }, [messages, approvals, busy]);
+
+  function append(role, content) {
+    setMessages((previous) => [...previous, { id: crypto.randomUUID(), role, content }]);
+  }
+
+  async function run(task, onError) {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await task();
+    } catch (failure) {
+      setError(failure.name === "TimeoutError" ? "The request timed out. Check pending approvals or retry the same message." : failure.message);
+      await onError?.(failure);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+
+  function connect(event) {
+    event.preventDefault();
+    const candidate = tokenInput.trim();
+    if (!candidate) return;
+    run(async () => {
+      await recover(candidate);
+      setToken(candidate);
+      setTokenInput("");
+      setMessages([]);
+      setInput("");
+      setRetry(null);
     });
-  }, [messages, loading, approval]);
-
-  // --------------------------------------------------
-  // Extract text from API response
-  // --------------------------------------------------
-
-  function getResponseText(data) {
-    if (!data) {
-      return "No response received from the server.";
-    }
-
-    if (typeof data.response === "string") {
-      return data.response;
-    }
-
-    if (typeof data.message === "string") {
-      return data.message;
-    }
-
-    if (typeof data.answer === "string") {
-      return data.answer;
-    }
-
-    if (typeof data.content === "string") {
-      return data.content;
-    }
-
-    if (
-      data.response &&
-      typeof data.response === "object"
-    ) {
-      if (typeof data.response.content === "string") {
-        return data.response.content;
-      }
-
-      if (typeof data.response.message === "string") {
-        return data.response.message;
-      }
-    }
-
-    if (typeof data.detail === "string") {
-      return data.detail;
-    }
-
-    console.warn("Unexpected API response:", data);
-
-    return "ShopAgent received an unexpected response from the server.";
   }
 
-  // --------------------------------------------------
-  // Extract HITL approval
-  // --------------------------------------------------
-
-  function getApprovalData(data) {
-    if (!data) {
-      return null;
+  function send(event, existing) {
+    event?.preventDefault();
+    if (lock.current || !token || approval || (!existing && !input.trim())) return;
+    const body = existing || { message: input.trim(), request_id: crypto.randomUUID(), thread_id: thread };
+    if (!existing) {
+      append("user", body.message);
+      setInput("");
     }
-
-    // Actual backend format
-    if (
-      data.approval_required === true &&
-      data.approval
-    ) {
-      if (typeof data.approval === "string") {
-        return {
-          message: data.approval,
-        };
-      }
-
-      return {
-        ...data.approval,
-        message:
-          data.approval.message ||
-          "This action requires human approval.",
-      };
-    }
-
-    // Backward compatibility
-    if (
-      data.status === "approval_required" &&
-      data.approval
-    ) {
-      if (typeof data.approval === "string") {
-        return {
-          message: data.approval,
-        };
-      }
-
-      return {
-        ...data.approval,
-        message:
-          data.approval.message ||
-          "This action requires human approval.",
-      };
-    }
-
-    // Alternative backend format
-    if (
-      data.status === "approval_required"
-    ) {
-      return {
-        message:
-          data.message ||
-          "This action requires human approval.",
-      };
-    }
-
-    // Interrupt format
-    if (data.interrupt) {
-      if (typeof data.interrupt === "string") {
-        return {
-          message: data.interrupt,
-        };
-      }
-
-      return {
-        ...data.interrupt,
-        message:
-          data.interrupt.message ||
-          "This action requires human approval.",
-      };
-    }
-
-    return null;
+    setRetry(null);
+    run(async () => {
+      const data = await request("/api/chat", token, body);
+      if (data.approval) setApprovals([data.approval]);
+      if (data.message) append("assistant", data.message);
+    }, (failure) => {
+      if (!failure.status || failure.status >= 500 || failure.status === 429) setRetry(body);
+    });
   }
 
-  // --------------------------------------------------
-  // Typewriter effect
-  // --------------------------------------------------
-
-  function typeAssistantMessage(text) {
-    const messageId =
-      Date.now() + Math.random();
-
-    const safeText =
-      typeof text === "string"
-        ? text
-        : String(text);
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: messageId,
-        role: "assistant",
-        content: "",
-      },
-    ]);
-
-    let index = 0;
-
-    const interval = setInterval(() => {
-      index += 1;
-
-      setMessages((prev) =>
-        prev.map((message) =>
-          message.id === messageId
-            ? {
-                ...message,
-                content: safeText.slice(
-                  0,
-                  index
-                ),
-              }
-            : message
-        )
-      );
-
-      if (index >= safeText.length) {
-        clearInterval(interval);
+  function decide(approved) {
+    run(async () => {
+      const data = await request("/api/chat/approve", token, {
+        thread_id: thread, approval_id: approval.approval_id, approved,
+      });
+      setApprovals((previous) => previous.filter((item) => item.approval_id !== approval.approval_id));
+      if (data.message) append("assistant", data.message);
+    }, async (failure) => {
+      if (failure.status === 409) {
+        await recover(token).catch(() => {});
+        setError("This approval is no longer pending. Check the current order status before trying again.");
       }
-    }, 18);
+    });
   }
-
-  // --------------------------------------------------
-  // Send message
-  // --------------------------------------------------
-
-  async function sendMessage() {
-    if (!input.trim() || loading || approval) {
-      return;
-    }
-
-    const message = input.trim();
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        role: "user",
-        content: message,
-      },
-    ]);
-
-    setInput("");
-    setLoading(true);
-
-    try {
-      const response = await fetch(
-        `${API_URL}/api/chat`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            message,
-            thread_id: threadId,
-          }),
-        }
-      );
-
-      const data = await response.json();
-
-      console.log(
-        "Chat API response:",
-        data
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          data.detail ||
-          `API request failed: ${response.status}`
-        );
-      }
-
-      // ------------------------------------------------
-      // HITL
-      // ------------------------------------------------
-
-      const approvalData =
-        getApprovalData(data);
-
-      if (approvalData) {
-        setApproval(approvalData);
-        return;
-      }
-
-      // ------------------------------------------------
-      // Normal response
-      // ------------------------------------------------
-
-      const text =
-        getResponseText(data);
-
-      typeAssistantMessage(text);
-
-    } catch (error) {
-      console.error(
-        "Chat error:",
-        error
-      );
-
-      typeAssistantMessage(
-        error.message ||
-        "Unable to connect to ShopAgent."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  // --------------------------------------------------
-  // HITL approval
-  // --------------------------------------------------
-
-  async function handleApproval(approved) {
-    setApproval(null);
-    setLoading(true);
-
-    try {
-      const response = await fetch(
-        `${API_URL}/api/chat/approve`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            thread_id: threadId,
-            approved,
-          }),
-        }
-      );
-
-      const data = await response.json();
-
-      console.log(
-        "Approval API response:",
-        data
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          data.detail ||
-          `Approval request failed: ${response.status}`
-        );
-      }
-
-      // Another approval may be required
-      const approvalData =
-        getApprovalData(data);
-
-      if (approvalData) {
-        setApproval(approvalData);
-        return;
-      }
-
-      // Final response
-      const text =
-        getResponseText(data);
-
-      typeAssistantMessage(text);
-
-    } catch (error) {
-      console.error(
-        "Approval error:",
-        error
-      );
-
-      typeAssistantMessage(
-        error.message ||
-        "Unable to process the approval request."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  // --------------------------------------------------
-  // Enter key
-  // --------------------------------------------------
-
-  function handleKeyDown(event) {
-    if (
-      event.key === "Enter" &&
-      !event.shiftKey
-    ) {
-      event.preventDefault();
-      sendMessage();
-    }
-  }
-
-  // --------------------------------------------------
-  // UI
-  // --------------------------------------------------
 
   return (
     <div className="app">
-
-      {/* Header */}
-
       <header className="header">
-
-        <div>
-          <h1>
-            🛍 ShopAgent
-          </h1>
-
-          <p>
-            AI Customer Support Assistant
-          </p>
-        </div>
-
-        <div className="status">
-          <span></span>
-          Online
-        </div>
-
+        <div><h1>ShopAgent</h1><p>Customer support</p></div>
+        {token && <button disabled={busy} onClick={() => {
+          setToken(""); setInput(""); setMessages([]); setApprovals([]); setRetry(null); setError("");
+        }}>Disconnect</button>}
       </header>
-
-      {/* Chat */}
-
       <main className="chat-container">
-
-        {messages.length === 0 && (
-          <div className="welcome">
-
-            <h2>
-              How can I help you?
-            </h2>
-
-            <p>
-              Ask about orders, refunds,
-              returns, shipping, or
-              ShopAgent policies.
-            </p>
-
-          </div>
-        )}
-
-        <div className="messages">
-
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className={`message ${message.role}`}
-            >
-              <div className="bubble">
-                {message.content}
-              </div>
-            </div>
-          ))}
-
-          {/* Loading */}
-
-          {loading && !approval && (
-            <div className="message assistant">
-
-              <div className="bubble typing">
-                <span></span>
-                <span></span>
-                <span></span>
-              </div>
-
-            </div>
-          )}
-
+        {!token && <form className="welcome" onSubmit={connect}>
+          <h2>Connect your support session</h2>
+          <label htmlFor="access-token">Access token from your identity provider</label>
+          <input id="access-token" type="password" autoComplete="off" value={tokenInput}
+            disabled={busy} onChange={(event) => setTokenInput(event.target.value)} />
+          <button disabled={busy || !tokenInput.trim()}>Connect</button>
+        </form>}
+        {token && messages.length === 0 && <div className="welcome">
+          <h2>How can we help?</h2>
+          <p>Ask about an order, delivery, returns, or refunds. Type /support for human help.</p>
+        </div>}
+        <div className="messages" role="log" aria-label="Conversation">
+          {messages.map(({ id, role, content }) => <div key={id} className={`message ${role}`}>
+            <div className="bubble">{content}</div>
+          </div>)}
         </div>
-
-        {/* ==========================================
-            HUMAN APPROVAL
-        ========================================== */}
-
-        {approval && (
-          <div className="approval">
-
-            <div className="approval-icon">
-              ⚠️
+        {busy && <p role="status">Working on your request…</p>}
+        {error && <p role="alert">{error}</p>}
+        {token && <button disabled={busy} onClick={() => run(() => recover(token))}>Check pending approvals</button>}
+        {retry && !approval && <button disabled={busy} onClick={() => send(null, retry)}>Retry last message</button>}
+        {approval && <section className="approval" aria-labelledby="approval-title">
+          <div className="approval-content">
+            <h3 id="approval-title">Cancellation approval required</h3>
+            <p>{approval.message}</p>
+            <p>Expires at {new Date(approval.expires_at * 1000).toLocaleTimeString()}. Approval access is required.</p>
+            <div className="approval-buttons">
+              <button className="approve" disabled={busy} onClick={() => decide(true)}>Approve cancellation</button>
+              <button className="reject" disabled={busy} onClick={() => decide(false)}>Reject</button>
             </div>
-
-            <div className="approval-content">
-
-              <h3>
-                Human Approval Required
-              </h3>
-
-              <p>
-                {approval.message}
-              </p>
-
-              <p className="approval-question">
-                Do you want to continue?
-              </p>
-
-              <div className="approval-buttons">
-
-                <button
-                  className="approve"
-                  onClick={() =>
-                    handleApproval(true)
-                  }
-                  disabled={loading}
-                >
-                  ✓ Yes, Approve
-                </button>
-
-                <button
-                  className="reject"
-                  onClick={() =>
-                    handleApproval(false)
-                  }
-                  disabled={loading}
-                >
-                  ✕ No, Reject
-                </button>
-
-              </div>
-
-            </div>
-
           </div>
-        )}
-
-        <div ref={messagesEndRef} />
-
+        </section>}
+        <div ref={end} />
       </main>
-
-      {/* Input */}
-
-      <footer className="input-area">
-
+      {token && <form className="input-area" onSubmit={send}>
         <div className="input-box">
-
-          <textarea
-            value={input}
-            onChange={(event) =>
-              setInput(event.target.value)
-            }
-            onKeyDown={handleKeyDown}
-            placeholder="Ask ShopAgent..."
-            rows="1"
-            disabled={
-              loading || !!approval
-            }
-          />
-
-          <button
-            onClick={sendMessage}
-            disabled={
-              !input.trim() ||
-              loading ||
-              !!approval
-            }
-          >
-            ➤
-          </button>
-
+          <textarea aria-label="Message to ShopAgent" maxLength={4000} rows={1} value={input}
+            placeholder="Ask ShopAgent…" disabled={busy || !!approval}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) send(event);
+            }} />
+          <button disabled={!input.trim() || busy || !!approval}>Send</button>
         </div>
-
-        <p>
-          ShopAgent AI Assistant
-        </p>
-
-      </footer>
-
+      </form>}
     </div>
   );
 }
